@@ -61,4 +61,23 @@ void main() {
 
 extension<T> on T {
   R let<R>(R Function(T) f) => f(this);
+
+  test('photos fill the width, keep their order and are never tiny', () {
+    const upright = 9 / 16, wide = 16 / 9;
+    List<List<int>> order(List<double> ratios) => [
+      for (final row in photoRows(ratios, width: 480)) row.photos,
+    ];
+    expect(order([upright, upright, upright, upright, upright]), [
+      [0, 1, 2],
+      [3, 4],
+    ]);
+    expect(order([upright, wide, wide]), [
+      [0, 1],
+      [2],
+    ]);
+    expect(photoRows([upright, upright], width: 480).single.height, 330);
+    expect(photoRows([upright, upright, upright], width: 480).single.height, closeTo(270, 1));
+    expect(photoRows([wide], width: 480).single.height, closeTo(270, 1));
+    expect(photoRows(const [], width: 480), isEmpty);
+  });
 }

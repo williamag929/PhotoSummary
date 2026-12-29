@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:pdf/pdf.dart';
@@ -22,6 +23,33 @@ const _next = PdfColor.fromInt(0xFFFF6A13);
 const _ink = PdfColor.fromInt(0xFF1E2725);
 const _muted = PdfColor.fromInt(0xFF55605C);
 const _surface = PdfColor.fromInt(0xFFE8ECEA);
+
+const photoGap = 12.0;
+
+/// Letter, less the margins and the column of the point's number.
+const _photosWidth = 612.0 - 48 * 2 - 36;
+
+double _ratio(pw.MemoryImage? image) {
+  final width = image?.width, height = image?.height;
+  return width == null || height == null || height == 0 ? 4 / 3 : width / height;
+}
+
+/// Photos in order, as large as the page allows: three upright ones side by side, otherwise two.
+List<({List<int> photos, double height})> photoRows(List<double> ratios, {required double width}) {
+  final rows = <({List<int> photos, double height})>[];
+  var i = 0;
+  while (i < ratios.length) {
+    final next = ratios.skip(i).take(3).toList();
+    final count = next.length == 3 && next.every((r) => r < 1) ? 3 : min(2, next.length);
+    final wide = next.take(count).reduce((a, b) => a + b);
+    rows.add((
+      photos: [for (var n = i; n < i + count; n++) n],
+      height: min(330, (width - photoGap * (count - 1)) / wide),
+    ));
+    i += count;
+  }
+  return rows;
+}
 
 Future<Uint8List> buildVisitPdf({
   required Visit visit,
@@ -113,26 +141,38 @@ Future<Uint8List> buildVisitPdf({
     ),
   );
 
-  pw.Widget photo(Media media) {
-    pw.Widget picture;
+  // Null when it is gone or damaged: the report says so instead of hiding it or failing.
+  pw.MemoryImage? picture(Media media) {
     try {
-      picture = pw.Image(pw.MemoryImage(fileOf(media.fileName).readAsBytesSync()), fit: pw.BoxFit.contain);
+      return pw.MemoryImage(fileOf(media.fileName).readAsBytesSync());
     } on Object {
-      // Gone or damaged: the report says so instead of hiding it or failing.
-      picture = pw.Center(child: pw.Text('Photo not available', style: quiet));
+      return null;
     }
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.Container(height: 160, width: double.infinity, color: _surface, child: picture),
-        pw.SizedBox(height: 3),
-        pw.Text(clockTime(media.takenAt, visit.utcOffsetMinutes), style: quiet),
-      ],
-    );
   }
 
+  pw.Widget photo(Media media, pw.MemoryImage? image, double width, double height) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      if (image != null)
+        pw.Image(image, width: width, height: height)
+      else
+        pw.Container(
+          width: width,
+          height: height,
+          color: _surface,
+          alignment: pw.Alignment.center,
+          child: pw.Text('Photo not available', style: quiet),
+        ),
+      pw.SizedBox(height: 3),
+      pw.Text(clockTime(media.takenAt, visit.utcOffsetMinutes), style: quiet),
+    ],
+  );
+
   List<pw.Widget> pointRows(int index, Point point) {
-    final photos = point.media.where((m) => m.kind == MediaKind.photo).toList();
+    final photos = [
+      for (final media in point.media)
+        if (media.kind == MediaKind.photo) (media: media, image: picture(media)),
+    ];
     // Small pieces, so a long note or many photos can go on to the next page.
     final pieces = _pieces(point.text.trim().isEmpty ? 'No note.' : point.text.trim());
     pw.Widget row(pw.Widget child, {bool first = false, double top = 0}) => pw.Padding(
@@ -154,14 +194,20 @@ Future<Uint8List> buildVisitPdf({
         ),
       if (point.pendingAction.trim().isNotEmpty)
         row(pw.Text('Action required: ${_action(point)}', style: strong.copyWith(fontSize: 13)), top: 3),
-      for (var i = 0; i < photos.length; i += 2)
+      for (final line in photoRows([for (final p in photos) _ratio(p.image)], width: _photosWidth))
         row(
           pw.Row(
             crossAxisAlignment: pw.CrossAxisAlignment.start,
             children: [
-              pw.Expanded(child: photo(photos[i])),
-              pw.SizedBox(width: 12),
-              pw.Expanded(child: i + 1 < photos.length ? photo(photos[i + 1]) : pw.SizedBox()),
+              for (final (i, index) in line.photos.indexed) ...[
+                if (i > 0) pw.SizedBox(width: photoGap),
+                photo(
+                  photos[index].media,
+                  photos[index].image,
+                  line.height * _ratio(photos[index].image),
+                  line.height,
+                ),
+              ],
             ],
           ),
           top: 9,
