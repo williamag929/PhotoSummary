@@ -1,10 +1,53 @@
 import 'dart:async';
+import 'dart:io';
 
+import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
 import 'services.dart';
 
-/// The phone's own speech recognition. It stops by itself in every long pause,
+/// The iPhone's speech recognition through our own code (ios/Runner/Listener.swift):
+/// it knows the words of the trade and keeps the voice.
+class IPhoneDictation implements Dictation {
+  static const _channel = MethodChannel('service_visits/listener');
+
+  File? _voice;
+
+  @override
+  Future<bool> start({
+    required String language,
+    required List<String> words,
+    required File voice,
+    required void Function(String text) onText,
+  }) async {
+    _voice = voice;
+    _channel.setMethodCallHandler((call) async {
+      if (call.method == 'heard') onText(call.arguments as String);
+    });
+    try {
+      return await _channel.invokeMethod<bool>('start', {
+            'language': language,
+            'words': words,
+            'voice': voice.path,
+          }) ??
+          false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  @override
+  Future<({String text, bool voiceKept})> stop() async {
+    final heard = await _channel.invokeMapMethod<String, Object?>('stop');
+    final text = heard?['text'] as String? ?? '';
+    final seconds = heard?['seconds'] as double? ?? 0;
+    // A slip of the finger is not worth keeping.
+    final worth = text.isNotEmpty || seconds > 2;
+    return (text: text, voiceKept: worth && seconds > 0 && (_voice?.existsSync() ?? false));
+  }
+}
+
+/// Android's speech recognition. It stops by itself in every long pause,
 /// so while the person is still talking this starts it again and joins the pieces.
 class PhoneDictation implements Dictation {
   final _speech = SpeechToText();
@@ -18,7 +61,12 @@ class PhoneDictation implements Dictation {
   int _failures = 0;
 
   @override
-  Future<bool> start({required String language, required void Function(String text) onText}) async {
+  Future<bool> start({
+    required String language,
+    required List<String> words,
+    required File voice,
+    required void Function(String text) onText,
+  }) async {
     _onText = onText;
     _done = '';
     _now = '';
@@ -46,7 +94,7 @@ class PhoneDictation implements Dictation {
   }
 
   @override
-  Future<String> stop() async {
+  Future<({String text, bool voiceKept})> stop() async {
     _wanted = false;
     if (_speech.isListening) {
       await _speech.stop();
@@ -54,7 +102,7 @@ class PhoneDictation implements Dictation {
       await Future<void>.delayed(const Duration(milliseconds: 700));
     }
     _close();
-    return _done;
+    return (text: _done, voiceKept: false);
   }
 
   Future<void> _listen() async {

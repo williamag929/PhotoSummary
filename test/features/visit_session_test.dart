@@ -97,4 +97,27 @@ void main() {
     expect(onPhone().endEstimated, isTrue);
     expect(onPhone().status, VisitStatus.review);
   });
+
+  test('the voice stays with the note, and the dictation expects the trade and the own words', () async {
+    phone.settings.ownWords = 'estimating desk, Rosa';
+    phone.dictation.keepsVoice = true;
+    await session.startTalking();
+    phone.dictation.say('No hay leaks');
+    await session.goToNextPoint();
+
+    final voice = onPhone().points.first.media.single;
+    expect(voice.kind, MediaKind.audio);
+    expect(voice.needsWriting, isFalse);
+    expect(phone.files.fileOf('v1', voice.fileName).existsSync(), isTrue);
+    expect(phone.dictation.expected.take(3), ['estimating desk', 'Rosa', varick.name]);
+    expect(phone.dictation.expected, contains('leaks'));
+    expect(phone.dictation.expected.length, lessThanOrEqualTo(100));
+  });
+
+  test('a voice that nobody understood waits to be written', () async {
+    phone.dictation.keepsVoice = true;
+    await session.startTalking();
+    await session.stopTalking();
+    expect(onPhone().points.single.media.single.needsWriting, isTrue);
+  });
 }

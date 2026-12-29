@@ -14,6 +14,7 @@ import '../../app/theme.dart';
 import '../../domain/approval.dart';
 import '../../domain/capture.dart';
 import '../../domain/english.dart';
+import '../../domain/job_data.dart';
 import '../../domain/naming.dart';
 import '../../domain/visit.dart';
 import '../../report/report_maker.dart';
@@ -87,9 +88,8 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (blocks.isNotEmpty) return say(context, s.addSomething);
     final translates = _translates;
     if (translates && pointsWithWords(_session.visit).isNotEmpty) {
-      final approved = await Navigator.of(context).push<bool>(
-        MaterialPageRoute(builder: (_) => EnglishScreen(session: _session)),
-      );
+      final approved = await Navigator.of(context)
+          .push<bool>(MaterialPageRoute(builder: (_) => EnglishScreen(session: _session)));
       if (approved != true || !mounted) return;
     }
     setState(() => _approving = true);
@@ -97,11 +97,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
       await _session.change(
         (visit) => visit.copyWith(points: visit.points.where((p) => !p.isEmpty).toList()),
       );
-      final report = await approveVisit(
-        _services,
-        _session.visit,
-        inEnglish: translates || _spokenInEnglish,
-      );
+      final report = await approveVisit(_services, _session.visit, inEnglish: translates || _spokenInEnglish);
       if (!mounted) return;
       final visit = _session.visit.copyWith(status: VisitStatus.approved);
       await Navigator.of(context).pushReplacement(
@@ -278,7 +274,8 @@ class _PointRow extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final talkingHere = session.talking != Talking.no && session.talkingPointId == point.id;
     final silent = point.text.trim().isEmpty;
-    final waiting = point.media.where((m) => m.needsWriting).toList();
+    final voices = point.media.where((m) => m.kind == MediaKind.audio);
+    final data = jobData(point);
     return ColoredBox(
       color: isNext ? AppColors.surface : Colors.transparent,
       child: InkWell(
@@ -313,6 +310,23 @@ class _PointRow extends StatelessWidget {
                         ),
                         style: text.bodyMedium!.copyWith(color: AppColors.ink, fontWeight: FontWeight.w700),
                       ),
+                    if (data.isNotEmpty)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        spacing: 2,
+                        children: [
+                          for (final item in data)
+                            Text(
+                              item.isWhole
+                                  ? '${s.jobData(item.kind)}: ${item.words}'
+                                  : s.jobDataMissing(item.kind, item.words),
+                              style: text.bodyMedium!.copyWith(
+                                color: item.isWhole ? AppColors.muted : AppColors.ink,
+                                fontWeight: item.isWhole ? null : FontWeight.w700,
+                              ),
+                            ),
+                        ],
+                      ),
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
@@ -324,7 +338,7 @@ class _PointRow extends StatelessWidget {
                           ),
                       ],
                     ),
-                    for (final audio in waiting) _AudioButton(visitId: session.visit.id, audio: audio),
+                    for (final audio in voices) _AudioButton(visitId: session.visit.id, audio: audio),
                     if (silent || talkingHere)
                       FilledButton.icon(
                         onPressed: onTalk,

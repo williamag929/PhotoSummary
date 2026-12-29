@@ -52,7 +52,11 @@ class _SendScreenState extends State<SendScreen> {
     final opened = await _services.mail.open(
       to: _services.settings.reportEmail,
       subject: _subject(project),
-      body: summaryText(visit: _report.inEnglish ? englishVisit(_visit) : _visit, projectName: project.name, number: _report.number),
+      body: summaryText(
+        visit: _report.inEnglish ? englishVisit(_visit) : _visit,
+        projectName: project.name,
+        number: _report.number,
+      ),
       attachment: _services.files.fileOf(_visit.id, _report.fileName),
     );
     if (!mounted) return;

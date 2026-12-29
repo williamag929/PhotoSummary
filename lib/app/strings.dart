@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import '../domain/job_data.dart';
+
 /// Every word a person sees, in Spanish and English, following the phone.
 class S {
   const S._(this._es);
@@ -103,6 +105,16 @@ class S {
   String get whoCalled => _('Quién llamó', 'Who called');
   String get call => _('Llamada', 'Call');
 
+  String jobData(JobKind kind) => switch (kind) {
+    JobKind.measure => _('Medida', 'Measurement'),
+    JobKind.material => _('Material', 'Material'),
+    JobKind.labor => _('Personal', 'Labor'),
+  };
+  String jobDataMissing(JobKind kind, String words) => switch (kind) {
+    JobKind.measure => _('$words: ¿en pies o pulgadas?', '$words: in feet or inches?'),
+    _ => _('$words: ¿de qué?', '$words: of what?'),
+  };
+
   // English report
   String get reportInEnglish => _('Reporte en inglés', 'Report in English');
   String get checkEnglish => _('Revisa el inglés', 'Check the English');
@@ -143,6 +155,11 @@ class S {
   String get language => _('Idioma', 'Language');
   String get spanish => _('Español', 'Spanish');
   String get english => _('Inglés', 'English');
+  String get ownWords => _('Palabras que debe reconocer', 'Words it should recognize');
+  String get ownWordsHelp => _(
+    'Nombres y palabras que el dictado escribe mal, separadas por comas. Ejemplo: main office, estimating',
+    'Names and words the dictation gets wrong, separated by commas. Example: main office, estimating',
+  );
   String get projects => _('Proyectos', 'Projects');
   String get projectName => _('Nombre o dirección', 'Name or address');
   String get fullAddress => _('Dirección completa', 'Full address');

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../domain/job_data.dart';
 import '../domain/naming.dart';
 import '../domain/visit.dart';
 
@@ -141,6 +142,37 @@ Future<Uint8List> buildVisitPdf({
     ),
   );
 
+  final quantities = jobDataOf(visit);
+
+  pw.Widget quantityTable() => pw.Container(
+    color: _surface,
+    padding: const pw.EdgeInsets.fromLTRB(18, 12, 18, 6),
+    child: pw.Column(
+      children: [
+        for (final MapEntry(key: kind, value: items) in quantities.entries)
+          pw.Padding(
+            padding: const pw.EdgeInsets.only(bottom: 6),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.SizedBox(width: 150, child: pw.Text(jobKindName(kind), style: strong)),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      for (final item in items.take(10))
+                        pw.Text('Point ${item.point}: ${item.words}', style: text),
+                      if (items.length > 10) pw.Text('And ${items.length - 10} more below.', style: text),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    ),
+  );
+
   // Null when it is gone or damaged: the report says so instead of hiding it or failing.
   pw.MemoryImage? picture(Media media) {
     try {
@@ -233,6 +265,7 @@ Future<Uint8List> buildVisitPdf({
       build: (_) => [
         header(),
         if (actions.isNotEmpty) ...[pw.SizedBox(height: 20), actionBand()],
+        if (quantities.isNotEmpty) ...[pw.SizedBox(height: actions.isEmpty ? 20 : 8), quantityTable()],
         for (final (index, point) in visit.points.indexed) ...pointRows(index + 1, point),
       ],
     ),

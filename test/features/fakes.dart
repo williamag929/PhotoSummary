@@ -97,20 +97,29 @@ class FakeLocator implements Locator {
 
 class FakeDictation implements Dictation {
   bool works = true;
+  bool keepsVoice = false;
+  List<String> expected = const [];
   void Function(String)? onText;
   String _said = '';
 
   void say(String everythingSoFar) => onText?.call(_said = everythingSoFar);
 
   @override
-  Future<bool> start({required String language, required void Function(String) onText}) async {
+  Future<bool> start({
+    required String language,
+    required List<String> words,
+    required File voice,
+    required void Function(String) onText,
+  }) async {
     _said = '';
+    expected = words;
+    if (keepsVoice) voice.writeAsBytesSync([4, 5]);
     this.onText = onText;
     return works;
   }
 
   @override
-  Future<String> stop() async => _said;
+  Future<({String text, bool voiceKept})> stop() async => (text: _said, voiceKept: keepsVoice);
 }
 
 class FakeRecorder implements VoiceRecorder {

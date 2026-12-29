@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 
 import '../../domain/capture.dart';
+import '../../domain/trade_words.dart';
 import '../../domain/visit.dart';
 import '../../services/services.dart';
 
@@ -68,16 +69,19 @@ class VisitSession extends ChangeNotifier {
     _beforeTalk = _point(_talkPointId).text;
     _talking = Talking.dictating;
     notifyListeners();
+    final projects = await _services.projects.active();
+    _audioId = _services.newId();
+    final to = File(p.join(Directory.systemTemp.path, '$_audioId.m4a'));
     final heard = await _services.dictation.start(
       language: _services.settings.dictationLanguage,
+      words: wordsToExpect(own: _services.settings.ownWords, projects: projects.map((p) => p.name)),
+      voice: to,
       onText: (text) {
         if (_talking == Talking.dictating) _write(text);
       },
     );
     if (heard) return true;
 
-    _audioId = _services.newId();
-    final to = File(p.join(Directory.systemTemp.path, '$_audioId.m4a'));
     if (await _services.recorder.start(to)) {
       _talking = Talking.recording;
       notifyListeners();
@@ -92,13 +96,20 @@ class VisitSession extends ChangeNotifier {
     final was = _talking;
     if (was == Talking.no) return;
     if (was == Talking.dictating) {
-      _write(await _services.dictation.stop());
+      final heard = await _services.dictation.stop();
+      _write(heard.text);
       _talking = Talking.no;
       await _keep();
+      if (heard.voiceKept) await _keepVoice(needsWriting: heard.text.trim().isEmpty);
       return;
     }
     _talking = Talking.no;
     await _services.recorder.stop();
+    await _keepVoice(needsWriting: true);
+  }
+
+  Future<void> _keepVoice({required bool needsWriting}) async {
+    final pointId = _talkPointId;
     final id = _audioId!;
     final recorded = File(p.join(Directory.systemTemp.path, '$id.m4a'));
     final name = await _services.files.keep(visitId: _visit.id, mediaId: id, from: recorded);
@@ -107,11 +118,9 @@ class VisitSession extends ChangeNotifier {
       kind: MediaKind.audio,
       fileName: name,
       takenAt: _services.now().toUtc(),
-      needsWriting: true,
+      needsWriting: needsWriting,
     );
-    await change(
-      (v) => changePoint(v, _talkPointId, (point) => point.copyWith(media: [...point.media, media])),
-    );
+    await change((v) => changePoint(v, pointId, (point) => point.copyWith(media: [...point.media, media])));
   }
 
   Future<void> goToNextPoint() async {

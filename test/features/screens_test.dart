@@ -197,7 +197,11 @@ void main() {
     phone.visits.saved['v1'] = visit(
       status: VisitStatus.approved,
       points: const [
-        Point(id: 'a', text: 'Bien', english: EnglishNote(text: 'All good')),
+        Point(
+          id: 'a',
+          text: 'Bien',
+          english: EnglishNote(text: 'All good'),
+        ),
       ],
     );
     phone.visits.reports.add(

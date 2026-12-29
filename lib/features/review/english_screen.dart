@@ -10,6 +10,7 @@ import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../domain/capture.dart';
 import '../../domain/english.dart';
+import '../../domain/trade_words.dart';
 import '../../domain/visit.dart';
 import '../../services/services.dart';
 import '../capture/visit_session.dart';
@@ -43,7 +44,9 @@ class _EnglishScreenState extends State<EnglishScreen> {
     ];
     final said = texts.where((t) => t.isNotEmpty).toList();
     try {
-      final answers = said.isEmpty ? const <String>[] : await _services.translator.toEnglish(said);
+      final answers = said.isEmpty
+          ? const <String>[]
+          : await _services.translator.toEnglish(said.map(withRoofingEnglish).toList());
       if (!mounted) return;
       var next = 0;
       final english = [for (final text in texts) text.isEmpty ? '' : answers[next++]];
@@ -93,11 +96,8 @@ class _EnglishScreenState extends State<EnglishScreen> {
   }
 
   Future<void> _change(Point point, EnglishNote Function(EnglishNote now) change) => widget.session.change(
-    (visit) => changePoint(
-      visit,
-      point.id,
-      (p) => p.copyWith(english: change(p.english ?? const EnglishNote())),
-    ),
+    (visit) =>
+        changePoint(visit, point.id, (p) => p.copyWith(english: change(p.english ?? const EnglishNote()))),
   );
 
   @override
@@ -141,11 +141,8 @@ class _EnglishScreenState extends State<EnglishScreen> {
                         english: english.text,
                         onChanged: (t) => _change(
                           point,
-                          (e) => EnglishNote(
-                            text: t,
-                            pendingAction: e.pendingAction,
-                            assignedTo: e.assignedTo,
-                          ),
+                          (e) =>
+                              EnglishNote(text: t, pendingAction: e.pendingAction, assignedTo: e.assignedTo),
                         ),
                       ),
                     if (point.pendingAction.trim().isNotEmpty)

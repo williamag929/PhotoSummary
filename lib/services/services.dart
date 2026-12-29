@@ -17,10 +17,16 @@ abstract class Locator {
 
 abstract class Dictation {
   /// False when this phone can't turn speech into text now. [onText] gets everything said so far.
-  Future<bool> start({required String language, required void Function(String text) onText});
+  /// [words] are the ones to expect, and [voice] is where to keep the voice if this phone can.
+  Future<bool> start({
+    required String language,
+    required List<String> words,
+    required File voice,
+    required void Function(String text) onText,
+  });
 
-  /// Everything that was said.
-  Future<String> stop();
+  /// Everything that was said, and whether the voice was kept.
+  Future<({String text, bool voiceKept})> stop();
 }
 
 abstract class VoiceRecorder {

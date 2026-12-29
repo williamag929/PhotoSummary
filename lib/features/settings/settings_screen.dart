@@ -25,6 +25,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   late final AppServices _services = context.read<AppServices>();
   late final _name = TextEditingController(text: _services.settings.personName);
   late final _email = TextEditingController(text: _services.settings.reportEmail);
+  late final _words = TextEditingController(text: _services.settings.ownWords);
   late String _language = _services.settings.dictationLanguage;
   int _version = 0;
 
@@ -32,6 +33,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _words.dispose();
     super.dispose();
   }
 
@@ -39,6 +41,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final settings = _services.settings;
     settings.dictationLanguage = _language;
     settings.reportEmail = _email.text;
+    settings.ownWords = _words.text;
     settings.personName = _name.text;
     if (!widget.isFirst) Navigator.of(context).pop();
   }
@@ -90,6 +93,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           onSelectionChanged: (picked) => setState(() => _language = picked.single),
         ),
         if (!widget.isFirst) ...[
+          const SizedBox(height: 28),
+          TextField(
+            controller: _words,
+            style: text.bodyLarge,
+            minLines: 2,
+            maxLines: 6,
+            autocorrect: false,
+            decoration: InputDecoration(
+              labelText: s.ownWords,
+              helperText: s.ownWordsHelp,
+              helperMaxLines: 3,
+              alignLabelWithHint: true,
+            ),
+          ),
           const SizedBox(height: 36),
           Text(s.projects, style: text.headlineLarge),
           ProjectList(key: ValueKey(_version), onPick: _edit),

@@ -157,7 +157,15 @@ void main() {
       ),
     );
     await visits.addReport(
-      Report(id: 'r', visitId: 'v1', revision: 1, number: 1, fileName: 'x', approvedAt: start, inEnglish: true),
+      Report(
+        id: 'r',
+        visitId: 'v1',
+        revision: 1,
+        number: 1,
+        fileName: 'x',
+        approvedAt: start,
+        inEnglish: true,
+      ),
     );
     final points = (await visits.byId('v1'))!.points;
     expect(points.first.english!.text, 'Good');

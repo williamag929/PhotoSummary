@@ -24,6 +24,10 @@ class Settings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Names and words that the dictation should expect, as the person wrote them.
+  String get ownWords => _saved.getString('ownWords') ?? '';
+  set ownWords(String value) => _save('ownWords', value.trim());
+
   bool get isReady => personName.isNotEmpty && reportEmail.contains('@');
 
   void _save(String key, String value) {

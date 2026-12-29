@@ -5,17 +5,30 @@ import 'package:service_visits/domain/visit.dart';
 import 'fixtures.dart';
 
 void main() {
-  const done = Point(id: 'a', text: 'Bien', english: EnglishNote(text: 'Good'));
+  const done = Point(
+    id: 'a',
+    text: 'Bien',
+    english: EnglishNote(text: 'Good'),
+  );
 
   test('the English report leaves the spoken words alone', () {
-    final v = visit(points: const [done, Point(id: 'b')]);
+    final v = visit(
+      points: const [
+        done,
+        Point(id: 'b'),
+      ],
+    );
     expect(englishVisit(v).points.first.text, 'Good');
     expect(v.points.first.text, 'Bien');
   });
 
   test('only what has words and no English is translated', () {
     final v = visit(
-      points: const [done, Point(id: 'b'), Point(id: 'c', pendingAction: 'Volver')],
+      points: const [
+        done,
+        Point(id: 'b'),
+        Point(id: 'c', pendingAction: 'Volver'),
+      ],
     );
     expect(pointsToTranslate(v).map((p) => p.id), ['c']);
   });
@@ -32,5 +45,8 @@ void main() {
     expect(keepsFigures('2,5 pulgadas', '2.5 inches'), isTrue);
     expect(keepsFigures('18 pies y 18 pies', '18 feet'), isFalse);
     expect(keepsFigures('18 pies', '81 feet'), isFalse);
+    expect(keepsFigures('tres cajas', 'three boxes'), isTrue);
+    expect(keepsFigures('tres cajas', 'thirteen boxes'), isFalse);
+    expect(keepsFigures('dos mil pies', '2,000 feet'), isTrue);
   });
 }

@@ -1,3 +1,4 @@
+import 'numbers.dart';
 import 'visit.dart';
 
 bool _hasWords(Point point) => point.text.trim().isNotEmpty || point.pendingAction.trim().isNotEmpty;
@@ -29,7 +30,11 @@ Visit englishVisit(Visit visit) => visit.copyWith(
 
 /// Whether every figure of the original is still in the translation. A wrong measure costs material.
 bool keepsFigures(String original, String translation) {
-  final digits = RegExp(r'\d+');
-  final left = digits.allMatches(translation).map((m) => m[0]!).toList();
-  return digits.allMatches(original).every((m) => left.remove(m[0]));
+  List<String> figures(String text) =>
+      RegExp(r'\d+')
+          .allMatches(withDigits(text).replaceAll(RegExp(r'(?<=\d)[.,](?=\d{3}(?!\d))'), ''))
+          .map((m) => m[0]!)
+          .toList();
+  final left = figures(translation);
+  return figures(original).every(left.remove);
 }

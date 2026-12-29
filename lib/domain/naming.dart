@@ -1,3 +1,4 @@
+import 'job_data.dart';
 import 'visit.dart';
 
 const _plain = {
@@ -50,8 +51,20 @@ String summaryText({required Visit visit, required String projectName, required 
         '   Action required: ${point.pendingAction.trim()}'
             '${point.assignedTo.trim().isEmpty ? '' : ' (${point.assignedTo.trim()})'}',
     ],
+    if (jobDataOf(visit) case final data when data.isNotEmpty) ...[
+      '',
+      for (final MapEntry(key: kind, value: items) in data.entries)
+        '${jobKindName(kind)}: ${items.map((item) => '${item.words} (point ${item.point})').join('; ')}',
+    ],
   ].join('\n');
 }
+
+/// In the report, always in English.
+String jobKindName(JobKind kind) => switch (kind) {
+  JobKind.measure => 'Measurements',
+  JobKind.material => 'Material',
+  JobKind.labor => 'Labor',
+};
 
 String clockTime(DateTime at, int utcOffsetMinutes) {
   final local = at.toUtc().add(Duration(minutes: utcOffsetMinutes));

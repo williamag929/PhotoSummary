@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
@@ -26,7 +28,7 @@ Future<void> main() async {
         files: MediaFiles(await getApplicationSupportDirectory()),
         settings: Settings(await SharedPreferences.getInstance()),
         locator: PhoneLocator(),
-        dictation: PhoneDictation(),
+        dictation: Platform.isIOS ? IPhoneDictation() : PhoneDictation(),
         recorder: PhoneRecorder(),
         camera: PhoneCamera(),
         mail: PhoneMail(),
