@@ -56,6 +56,7 @@ class S {
       _('Grabando tu voz. Después la escribes.', 'Recording your voice. You can write it down later.');
   String get listening => _('Te escucho', 'Listening');
   String captured(int photos, bool note) {
+    if (photos == 0) return _('1 nota', '1 note');
     final shots = photos == 1 ? _('1 foto', '1 photo') : _('$photos fotos', '$photos photos');
     return note ? _('$shots y nota', '$shots and a note') : shots;
   }

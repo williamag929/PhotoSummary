@@ -77,10 +77,18 @@ class Screen extends StatelessWidget {
 
 /// A secondary action: words only, still easy to hit.
 class QuietButton extends StatelessWidget {
-  const QuietButton({super.key, required this.label, required this.onPressed, this.icon, this.color});
+  const QuietButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.color,
+    this.iconAfter = false,
+  });
 
   final String label;
   final IconData? icon;
+  final bool iconAfter;
   final Color? color;
   final VoidCallback onPressed;
 
@@ -96,8 +104,9 @@ class QuietButton extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        if (icon != null) ...[Icon(icon, size: 24), const SizedBox(width: 12)],
+        if (icon != null && !iconAfter) ...[Icon(icon, size: 24), const SizedBox(width: 12)],
         Flexible(child: Text(label, textAlign: TextAlign.center)),
+        if (icon != null && iconAfter) ...[const SizedBox(width: 8), Icon(icon, size: 24)],
       ],
     ),
   );

@@ -5,6 +5,7 @@ import '../../app/app.dart';
 import '../../app/main_button.dart';
 import '../../app/screen.dart';
 import '../../app/strings.dart';
+import '../../app/theme.dart';
 import '../../domain/visit.dart';
 import '../../services/services.dart';
 import '../start/project_picker.dart';
@@ -74,7 +75,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         Text(s.spokenLanguage, style: text.bodyMedium),
         const SizedBox(height: 8),
         SegmentedButton(
-          style: SegmentedButton.styleFrom(minimumSize: const Size(0, 56), textStyle: text.labelLarge),
+          style: SegmentedButton.styleFrom(
+            minimumSize: const Size(0, 56),
+            textStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+            foregroundColor: AppColors.ink,
+            selectedForegroundColor: Colors.white,
+            selectedBackgroundColor: AppColors.ink,
+          ),
           segments: [
             ButtonSegment(value: 'es', label: Text(s.spanish)),
             ButtonSegment(value: 'en', label: Text(s.english)),

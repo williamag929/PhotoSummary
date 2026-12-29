@@ -12,6 +12,7 @@ import '../../services/services.dart';
 import '../capture/capture_screen.dart';
 import '../capture/visit_session.dart';
 import 'project_picker.dart';
+import 'roof_sketch.dart';
 
 class StartScreen extends StatefulWidget {
   const StartScreen({super.key});
@@ -108,7 +109,11 @@ class _StartScreenState extends State<StartScreen> {
             ],
           ),
         ],
-        children: [Text(s.away(here.meters.round()), style: Theme.of(context).textTheme.bodyLarge)],
+        children: [
+          Text(s.away(here.meters.round()), style: Theme.of(context).textTheme.bodyLarge),
+          const SizedBox(height: 28),
+          const RoofSketch(),
+        ],
       );
     }
     return Screen(

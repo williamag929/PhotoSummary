@@ -152,14 +152,17 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_project ?? s.noProject, style: text.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        _project ?? s.noProject,
+                        style: text.bodyMedium,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                       Text(s.point(_session.visit.points.length), style: text.displayMedium),
                     ],
                   ),
                 ),
-                Flexible(
-                  child: QuietButton(label: s.closeVisit, color: Colors.white, onPressed: _close),
-                ),
+                QuietButton(label: s.closeVisit, color: Colors.white, onPressed: _close),
               ],
             ),
           ),
@@ -262,6 +265,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   child: QuietButton(
                     label: s.nextPoint,
                     icon: Icons.chevron_right,
+                    iconAfter: true,
                     color: Colors.white,
                     onPressed: () => _try(_session.goToNextPoint),
                   ),

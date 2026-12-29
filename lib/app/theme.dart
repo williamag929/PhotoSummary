@@ -30,8 +30,8 @@ ThemeData buildTheme() => ThemeData(
     displayMedium: _title.copyWith(fontSize: 40),
     headlineLarge: _title.copyWith(fontSize: 32),
     titleLarge: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.ink),
-    bodyLarge: const TextStyle(fontSize: 19, height: 1.35, color: AppColors.ink),
-    bodyMedium: const TextStyle(fontSize: 17, height: 1.35, color: AppColors.muted),
+    bodyLarge: const TextStyle(fontSize: 19, height: 1.35, letterSpacing: 0, color: AppColors.ink),
+    bodyMedium: const TextStyle(fontSize: 17, height: 1.35, letterSpacing: 0, color: AppColors.muted),
     labelLarge: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: AppColors.ink),
   ),
 );
