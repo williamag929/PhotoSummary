@@ -198,7 +198,7 @@ final class Listener {
       if !text.isEmpty {
         failures = 0
         if utteranceEnded, startsAgain(text) { closePiece() }
-        utteranceEnded = result.speechRecognitionMetadata != nil
+        if #available(iOS 14.0, *) { utteranceEnded = result.speechRecognitionMetadata != nil }
         now = text
         channel.invokeMethod("heard", arguments: whole)
       }
