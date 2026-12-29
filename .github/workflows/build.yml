@@ -39,3 +39,24 @@ jobs:
           name: service-visits-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  # The App Store only takes what Xcode 26 or later builds.
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.35.7
+          cache: true
+      - run: xcodebuild -version
+      - run: flutter pub get
+      - run: flutter build ios --release --no-codesign
+      - name: What Apple checks
+        run: |
+          app=build/ios/iphoneos/Runner.app
+          plutil -p $app/Info.plist | grep -E 'DTSDKName|MinimumOSVersion|Encryption|Usage|DeviceFamily' -A1
+          test -f $app/PrivacyInfo.xcprivacy
+          test -f $app/es.lproj/InfoPlist.strings

@@ -1,0 +1,5 @@
+NSMicrophoneUsageDescription = "Service Visits graba tu voz para escribir la nota de cada punto que revisas.";
+NSSpeechRecognitionUsageDescription = "Service Visits convierte lo que dices en el texto del reporte. Apple puede procesar tu voz para hacerlo.";
+NSLocationWhenInUseUsageDescription = "Service Visits lee tu ubicación al empezar una visita, para proponerte el proyecto donde estás.";
+NSCameraUsageDescription = "Service Visits toma las fotos de cada punto que revisas.";
+NSPhotoLibraryUsageDescription = "Service Visits agrega a un punto las fotos que elijas de tu galería.";

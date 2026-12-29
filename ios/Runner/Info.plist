@@ -29,9 +29,18 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Service Visits records your voice to write the note of each point you check.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Service Visits turns what you say into the text of the report.</string>
+	<string>Service Visits turns what you say into the text of the report. Apple may process your voice to do it.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Service Visits reads your location when you start a visit, to propose the project you are at.</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Service Visits adds to a point the photos you choose from your library.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Service Visits takes the photos of each point you check.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
@@ -43,15 +52,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
-	</array>
-	<key>UISupportedInterfaceOrientations~ipad</key>
-	<array>
-		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationPortraitUpsideDown</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 </dict>
 </plist>
