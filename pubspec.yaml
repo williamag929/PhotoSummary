@@ -1,42 +1,33 @@
-name: joblog
-description: "Job Log Smart"
-
-publish_to: 'none' # Remove this line if you wish to publish to pub.dev
-
-version: 1.0.0+1
+name: service_visits
+description: Site visits with photos and notes together, ready to send as a PDF.
+publish_to: none
+version: 2.0.0+1
 
 environment:
-  sdk: '>=3.4.1 <4.0.0'
+  sdk: ^3.8.0
 
 dependencies:
   flutter:
     sdk: flutter
-  cupertino_icons: ^1.0.6
-  camera: ^0.11.0
-  path_provider: ^2.1.1
-  sqflite: ^2.3.0
-  pdf: ^3.8.3
-  printing: ^5.10.3
-  speech_to_text: ^7.3.0
-  permission_handler: ^11.3.1
-  open_file: ^3.3.2
-  intl: ^0.19.0
-  provider: ^6.1.2
-  shared_preferences: ^2.5.3
-  table_calendar: ^3.1.2
-  image_picker: ^1.2.0
-  flutter_dotenv: ^6.0.0
-  http: ^1.1.0
-  cached_network_image: ^3.3.0
-  uuid: ^4.2.1
-  path: ^1.8.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_lints: ^3.0.0
+  flutter_lints: ^5.0.0
 
 flutter:
   uses-material-design: true
-  assets:
-    - .env
+  fonts:
+    - family: Barlow
+      fonts:
+        - asset: assets/fonts/Barlow-Regular.ttf
+        - asset: assets/fonts/Barlow-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Barlow-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Barlow-Bold.ttf
+          weight: 700
+    - family: BarlowSemiCondensed
+      fonts:
+        - asset: assets/fonts/BarlowSemiCondensed-Bold.ttf
+          weight: 700

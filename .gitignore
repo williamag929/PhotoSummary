@@ -43,7 +43,9 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
-.env
-.env
-.env
-.env
+
+# Keys never go in the app or in git
+.env*
+*.jks
+*.keystore
+key.properties

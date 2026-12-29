@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>JobLog</string>
+	<string>Service Visits</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>JobLog</string>
+	<string>Service Visits</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -27,11 +27,13 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>This app needs access to the microphone to capture your voice for speech-to-text functionality.</string>
+	<string>Service Visits records your voice to write the note of each point you check.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>This app uses speech recognition to convert your voice into text for report creation.</string>
+	<string>Service Visits turns what you say into the text of the report.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Service Visits reads your location when you start a visit, to propose the project you are at.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>This app needs access to the camera to take photos for reports.</string>
+	<string>Service Visits takes the photos of each point you check.</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
