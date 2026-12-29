@@ -25,7 +25,7 @@ class CaptureScreen extends StatefulWidget {
 class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserver {
   late final AppServices _services = context.read<AppServices>();
   late final VisitSession _session = widget.session;
-  String _project = '';
+  String? _project;
 
   /// Null while the camera opens.
   bool? _hasCamera;
@@ -67,7 +67,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
   Future<void> _nameProject() async {
     final id = _session.visit.projectId;
     final project = id == null ? null : await _services.projects.byId(id);
-    if (mounted) setState(() => _project = project?.name ?? S.of(context).noProject);
+    if (mounted) setState(() => _project = project?.name);
   }
 
   /// Runs an action and says so when what it had to keep could not be kept.
@@ -152,7 +152,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(_project, style: text.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(_project ?? s.noProject, style: text.bodyMedium, maxLines: 1, overflow: TextOverflow.ellipsis),
                       Text(s.point(_session.visit.points.length), style: text.displayMedium),
                     ],
                   ),
