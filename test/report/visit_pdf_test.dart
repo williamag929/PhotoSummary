@@ -57,10 +57,6 @@ void main() {
     );
     expect(isPdf(await make(v)), isTrue);
   });
-}
-
-extension<T> on T {
-  R let<R>(R Function(T) f) => f(this);
 
   test('photos fill the width, keep their order and are never tiny', () {
     const upright = 9 / 16, wide = 16 / 9;
@@ -80,4 +76,8 @@ extension<T> on T {
     expect(photoRows([wide], width: 480).single.height, closeTo(270, 1));
     expect(photoRows(const [], width: 480), isEmpty);
   });
+}
+
+extension<T> on T {
+  R let<R>(R Function(T) f) => f(this);
 }
