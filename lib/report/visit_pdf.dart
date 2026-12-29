@@ -40,7 +40,10 @@ Future<Uint8List> buildVisitPdf({
     color: _ink,
     lineSpacing: 2,
   );
-  final strong = text.copyWith(font: fonts.bold);
+  final strong = text.copyWith(fontWeight: pw.FontWeight.bold);
+  // copyWith keeps the first font, so the titles need a style of their own.
+  pw.TextStyle title(double size, [PdfColor color = _ink]) =>
+      pw.TextStyle(font: fonts.title, fontBold: fonts.title, fontSize: size, color: color);
   final quiet = text.copyWith(color: _muted);
   final kind = visit.kind == VisitKind.call ? 'Call' : 'Visit';
   final arrival = clockTime(visit.startedAt, visit.utcOffsetMinutes);
@@ -57,11 +60,7 @@ Future<Uint8List> buildVisitPdf({
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
             pw.Text('Service visit report', style: quiet.copyWith(fontSize: 13)),
-            pw.Text(
-              project.name,
-              style: text.copyWith(font: fonts.title, fontSize: 36, lineSpacing: 0),
-              maxLines: 3,
-            ),
+            pw.Text(project.name, style: title(36), maxLines: 3),
             if (project.address.trim().isNotEmpty) pw.Text(project.address.trim(), style: quiet),
           ],
         ),
@@ -97,7 +96,7 @@ Future<Uint8List> buildVisitPdf({
           width: 150,
           child: pw.Text(
             actions.length == 1 ? '1 action required' : '${actions.length} actions required',
-            style: text.copyWith(font: fonts.title, fontSize: 18, lineSpacing: 0),
+            style: title(18),
           ),
         ),
         pw.Expanded(
@@ -141,15 +140,7 @@ Future<Uint8List> buildVisitPdf({
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.SizedBox(
-            width: 36,
-            child: first
-                ? pw.Text(
-                    '$index',
-                    style: text.copyWith(font: fonts.title, fontSize: 22, color: _muted),
-                  )
-                : null,
-          ),
+          pw.SizedBox(width: 36, child: first ? pw.Text('$index', style: title(22, _muted)) : null),
           pw.Expanded(child: child),
         ],
       ),
