@@ -157,8 +157,8 @@ void main() {
     await tester.tap(find.text('Aprobar reporte'));
     await tester.pumpAndSettle();
     expect(find.text('Revisa el inglés'), findsOneWidget);
-    // The name is not sent to translate.
-    expect(phone.translator.asked.single, ['Falta sellar 18 pies', 'Traer sellador']);
+    // The name is not sent to translate, and the words of the trade go in English.
+    expect(phone.translator.asked.single, ['Falta sellar 18 pies', 'Traer sealant']);
     expect(find.text('Falta sellar 18 pies'), findsOneWidget);
     expect(phone.visits.reports, isEmpty);
 
@@ -189,7 +189,7 @@ void main() {
     phone.translator.works = true;
     await tester.tap(find.text('Intentar otra vez'));
     await tester.pumpAndSettle();
-    expect(find.text('EN Traer sellador'), findsOneWidget);
+    expect(find.text('EN Traer sealant'), findsOneWidget);
   });
 
   testWidgets('an English report sends an English email that may go into Procore', (tester) async {
