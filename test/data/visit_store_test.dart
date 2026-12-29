@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:service_visits/data/app_database.dart';
 import 'package:service_visits/data/project_store.dart';
@@ -138,5 +140,53 @@ void main() {
     expect((await projects.active()).map((p) => p.id), ['p2', 'p1']);
     expect((await projects.byId('p3'))!.name, 'Old');
     expect((await projects.byId('p1'))!.latitude, varick.latitude);
+  });
+
+  test('the English comes back, also in the report', () async {
+    await visits.save(
+      visit(
+        status: VisitStatus.review,
+        points: const [
+          Point(
+            id: 'a',
+            text: 'Bien',
+            english: EnglishNote(text: 'Good', assignedTo: 'Rosa'),
+          ),
+          Point(id: 'b', text: 'Mal'),
+        ],
+      ),
+    );
+    await visits.addReport(
+      Report(id: 'r', visitId: 'v1', revision: 1, number: 1, fileName: 'x', approvedAt: start, inEnglish: true),
+    );
+    final points = (await visits.byId('v1'))!.points;
+    expect(points.first.english!.text, 'Good');
+    expect(points.first.english!.assignedTo, 'Rosa');
+    expect(points.last.english, isNull);
+    expect((await visits.reportsOf('v1')).single.inEnglish, isTrue);
+  });
+
+  test('a phone with the first version keeps its visits', () async {
+    final folder = Directory.systemTemp.createTempSync('old');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final path = '${folder.path}/visits.db';
+    final old = await openAppDatabase(factory: databaseFactoryFfiNoIsolate, path: path);
+    for (final column in ['englishText', 'englishAction', 'englishAssignedTo']) {
+      await old.execute('ALTER TABLE points DROP COLUMN $column');
+    }
+    await old.execute('ALTER TABLE reports DROP COLUMN inEnglish');
+    await old.execute(
+      "INSERT INTO visits VALUES ('v1','PA7K3F',NULL,'site','',0,-300,'2026-12-29',NULL,0,NULL,NULL,NULL,'approved')",
+    );
+    await old.execute("INSERT INTO points VALUES ('a','v1',0,'Bien',NULL,'','')");
+    await old.execute("INSERT INTO reports VALUES ('r','v1',1,1,'x.pdf',0,NULL)");
+    await old.setVersion(1);
+    await old.close();
+
+    final now = await openAppDatabase(factory: databaseFactoryFfiNoIsolate, path: path);
+    addTearDown(now.close);
+    final store = VisitStore(now);
+    expect((await store.byId('v1'))!.points.single.text, 'Bien');
+    expect((await store.reportsOf('v1')).single.inEnglish, isFalse);
   });
 }

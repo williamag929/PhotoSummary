@@ -6,10 +6,15 @@ Future<Database> openAppDatabase({DatabaseFactory? factory, String? path}) async
   return databases.openDatabase(
     path ?? p.join(await databases.getDatabasesPath(), 'visits.db'),
     options: OpenDatabaseOptions(
-      version: 1,
+      version: 2,
       onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: (db, _) async {
-        for (final statement in _schema) {
+        for (final statement in [..._schema, ..._english]) {
+          await db.execute(statement);
+        }
+      },
+      onUpgrade: (db, from, _) async {
+        for (final statement in _english) {
           await db.execute(statement);
         }
       },
@@ -82,6 +87,14 @@ CREATE TABLE reports (
   emailedAt INTEGER,
   UNIQUE (visitId, revision)
 )''',
+];
+
+/// Version 2.
+const _english = [
+  'ALTER TABLE points ADD COLUMN englishText TEXT',
+  'ALTER TABLE points ADD COLUMN englishAction TEXT',
+  'ALTER TABLE points ADD COLUMN englishAssignedTo TEXT',
+  'ALTER TABLE reports ADD COLUMN inEnglish INTEGER NOT NULL DEFAULT 0',
 ];
 
 int? toMillis(DateTime? at) => at?.millisecondsSinceEpoch;

@@ -46,6 +46,15 @@ class Media {
   final bool needsWriting;
 }
 
+/// What a point says in the English report. The words that were spoken stay in the point.
+class EnglishNote {
+  const EnglishNote({this.text = '', this.pendingAction = '', this.assignedTo = ''});
+
+  final String text;
+  final String pendingAction;
+  final String assignedTo;
+}
+
 class Point {
   const Point({
     required this.id,
@@ -53,6 +62,7 @@ class Point {
     this.notedAt,
     this.pendingAction = '',
     this.assignedTo = '',
+    this.english,
     this.media = const [],
   });
 
@@ -61,6 +71,7 @@ class Point {
   final DateTime? notedAt;
   final String pendingAction;
   final String assignedTo;
+  final EnglishNote? english;
   final List<Media> media;
 
   bool get isEmpty => text.trim().isEmpty && media.isEmpty;
@@ -70,6 +81,7 @@ class Point {
     DateTime? notedAt,
     String? pendingAction,
     String? assignedTo,
+    EnglishNote? english,
     List<Media>? media,
   }) => Point(
     id: id,
@@ -77,6 +89,14 @@ class Point {
     notedAt: notedAt ?? this.notedAt,
     pendingAction: pendingAction ?? this.pendingAction,
     assignedTo: assignedTo ?? this.assignedTo,
+    // Other words need another translation.
+    english:
+        english ??
+        ((text ?? this.text) == this.text &&
+                (pendingAction ?? this.pendingAction) == this.pendingAction &&
+                (assignedTo ?? this.assignedTo) == this.assignedTo
+            ? this.english
+            : null),
     media: List.unmodifiable(media ?? this.media),
   );
 }
@@ -154,6 +174,7 @@ class Report {
     required this.number,
     required this.fileName,
     required this.approvedAt,
+    this.inEnglish = false,
     this.emailedAt,
   });
 
@@ -165,5 +186,8 @@ class Report {
   final int number;
   final String fileName;
   final DateTime approvedAt;
+
+  /// Only these may go into Procore.
+  final bool inEnglish;
   final DateTime? emailedAt;
 }

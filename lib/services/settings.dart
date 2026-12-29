@@ -17,6 +17,13 @@ class Settings extends ChangeNotifier {
   String get dictationLanguage => _saved.getString('dictationLanguage') ?? 'es';
   set dictationLanguage(String value) => _save('dictationLanguage', value);
 
+  /// Whether what is said in Spanish goes out in English. Keeps the last choice.
+  bool get reportInEnglish => _saved.getBool('reportInEnglish') ?? true;
+  set reportInEnglish(bool value) {
+    _saved.setBool('reportInEnglish', value);
+    notifyListeners();
+  }
+
   bool get isReady => personName.isNotEmpty && reportEmail.contains('@');
 
   void _save(String key, String value) {

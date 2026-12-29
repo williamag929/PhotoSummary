@@ -40,6 +40,9 @@ class VisitStore {
         'notedAt': toMillis(point.notedAt),
         'pendingAction': point.pendingAction,
         'assignedTo': point.assignedTo,
+        'englishText': point.english?.text,
+        'englishAction': point.english?.pendingAction,
+        'englishAssignedTo': point.english?.assignedTo,
       });
       for (final (order, media) in point.media.indexed) {
         batch.insert('media', {
@@ -76,6 +79,7 @@ class VisitStore {
     'number': report.number,
     'fileName': report.fileName,
     'approvedAt': toMillis(report.approvedAt),
+    'inEnglish': report.inEnglish ? 1 : 0,
     'emailedAt': toMillis(report.emailedAt),
   });
 
@@ -132,6 +136,13 @@ ORDER BY r.approvedAt
             notedAt: fromMillis(point['notedAt']),
             pendingAction: point['pendingAction']! as String,
             assignedTo: point['assignedTo']! as String,
+            english: point['englishText'] == null
+                ? null
+                : EnglishNote(
+                    text: point['englishText']! as String,
+                    pendingAction: point['englishAction']! as String,
+                    assignedTo: point['englishAssignedTo']! as String,
+                  ),
             media: [
               for (final item in media)
                 if (item['pointId'] == point['id'])
@@ -155,6 +166,7 @@ ORDER BY r.approvedAt
     number: row['number']! as int,
     fileName: row['fileName']! as String,
     approvedAt: fromMillis(row['approvedAt'])!,
+    inEnglish: row['inEnglish'] == 1,
     emailedAt: fromMillis(row['emailedAt']),
   );
 }

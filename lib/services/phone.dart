@@ -112,3 +112,24 @@ class PhoneMail implements MailComposer {
   Future<void> share({required File file, required String subject}) =>
       SharePlus.instance.share(ShareParams(files: [XFile(file.path)], subject: subject));
 }
+
+/// The iPhone's own translator (iOS 18 or later). It works without signal once the languages are on the phone.
+class PhoneTranslator implements Translator {
+  static const _channel = MethodChannel('service_visits/translator');
+
+  @override
+  Future<bool> available() async {
+    try {
+      return await _channel.invokeMethod<bool>('available') ?? false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  @override
+  Future<List<String>> toEnglish(List<String> texts) async {
+    final translated = await _channel.invokeListMethod<String>('toEnglish', texts);
+    if (translated == null || translated.length != texts.length) throw PlatformException(code: 'incomplete');
+    return translated;
+  }
+}

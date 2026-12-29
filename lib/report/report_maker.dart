@@ -1,13 +1,14 @@
 import 'package:flutter/services.dart';
 
 import '../domain/approval.dart';
+import '../domain/english.dart';
 import '../domain/naming.dart';
 import '../domain/visit.dart';
 import '../services/services.dart';
 import 'visit_pdf.dart';
 
 /// Approves a visit: freezes this version, makes its PDF and keeps both.
-Future<Report> approveVisit(AppServices services, Visit visit) async {
+Future<Report> approveVisit(AppServices services, Visit visit, {required bool inEnglish}) async {
   final blocks = approvalBlocks(visit);
   if (blocks.isNotEmpty) throw StateError('Not ready: $blocks');
   final project = (await services.projects.byId(visit.projectId!))!;
@@ -21,7 +22,7 @@ Future<Report> approveVisit(AppServices services, Visit visit) async {
   final revision = (before?.revision ?? 0) + 1;
   final fileName = pdfFileName(visit: visit, projectName: project.name, number: number, revision: revision);
   final pdf = await buildVisitPdf(
-    visit: visit,
+    visit: inEnglish ? englishVisit(visit) : visit,
     project: project,
     personName: services.settings.personName,
     number: number,
@@ -44,6 +45,7 @@ Future<Report> approveVisit(AppServices services, Visit visit) async {
     number: number,
     fileName: fileName,
     approvedAt: services.now().toUtc(),
+    inEnglish: inEnglish,
   );
   await services.visits.addReport(report);
   await services.visits.save(visit.copyWith(status: VisitStatus.approved));

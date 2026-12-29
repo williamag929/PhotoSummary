@@ -35,6 +35,14 @@ abstract class PhotoCamera {
   Future<void> close();
 }
 
+abstract class Translator {
+  /// Whether this phone can translate at all.
+  Future<bool> available();
+
+  /// From Spanish, in the same order. Throws when it could not be done.
+  Future<List<String>> toEnglish(List<String> texts);
+}
+
 abstract class MailComposer {
   /// False when the phone has no mail account to write from.
   Future<bool> open({
@@ -59,6 +67,7 @@ class AppServices {
     required this.recorder,
     required this.camera,
     required this.mail,
+    required this.translator,
     required this.newId,
     DateTime Function()? now,
     Random? random,
@@ -74,6 +83,7 @@ class AppServices {
   final VoiceRecorder recorder;
   final PhotoCamera camera;
   final MailComposer mail;
+  final Translator translator;
   final String Function() newId;
   final DateTime Function() now;
   final Random random;

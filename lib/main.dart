@@ -30,6 +30,7 @@ Future<void> main() async {
         recorder: PhoneRecorder(),
         camera: PhoneCamera(),
         mail: PhoneMail(),
+        translator: PhoneTranslator(),
         newId: const Uuid().v4,
       ),
     ),

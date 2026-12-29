@@ -142,4 +142,84 @@ void main() {
     expect(phone.visits.reports.single.emailedAt, isNotNull);
     expect(find.text('Enviado'), findsOneWidget);
   });
+
+  final spoken = visit(
+    status: VisitStatus.review,
+    points: const [
+      Point(id: 'a', text: 'Falta sellar 18 pies', pendingAction: 'Traer sellador', assignedTo: 'Rosa'),
+    ],
+  );
+
+  testWidgets('the English is shown to correct before anything is approved', (tester) async {
+    final phone = await open(tester, visits: [spoken]);
+    await tester.tap(find.text(varick.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aprobar reporte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Revisa el inglés'), findsOneWidget);
+    // The name is not sent to translate.
+    expect(phone.translator.asked.single, ['Falta sellar 18 pies', 'Traer sellador']);
+    expect(find.text('Falta sellar 18 pies'), findsOneWidget);
+    expect(phone.visits.reports, isEmpty);
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'EN Falta sellar 18 pies'), 'Seal 81 feet');
+    await tester.pumpAndSettle();
+    expect(find.text('Revisa las cifras: no coinciden.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextFormField, 'Seal 81 feet'), 'Seal 18 feet');
+    await tester.pumpAndSettle();
+    expect(find.text('Revisa las cifras: no coinciden.'), findsNothing);
+    final point = phone.visits.saved['v1']!.points.single;
+    expect(point.english!.text, 'Seal 18 feet');
+    expect(point.text, 'Falta sellar 18 pies');
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Seal 18 feet'), '');
+    await tester.tap(find.text('Aprobar reporte'));
+    await tester.pumpAndSettle();
+    expect(find.text('Revisa el inglés'), findsOneWidget);
+  });
+
+  testWidgets('when it can not translate it says so and can try again', (tester) async {
+    final phone = await open(tester, visits: [spoken]);
+    phone.translator.works = false;
+    await tester.tap(find.text(varick.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Aprobar reporte'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('No se pudo traducir'), findsOneWidget);
+    phone.translator.works = true;
+    await tester.tap(find.text('Intentar otra vez'));
+    await tester.pumpAndSettle();
+    expect(find.text('EN Traer sellador'), findsOneWidget);
+  });
+
+  testWidgets('an English report sends an English email that may go into Procore', (tester) async {
+    final phone = await open(tester);
+    phone.visits.saved['v1'] = visit(
+      status: VisitStatus.approved,
+      points: const [
+        Point(id: 'a', text: 'Bien', english: EnglishNote(text: 'All good')),
+      ],
+    );
+    phone.visits.reports.add(
+      Report(
+        id: 'r1',
+        visitId: 'v1',
+        revision: 1,
+        number: 1,
+        fileName: 'x.pdf',
+        approvedAt: start,
+        inEnglish: true,
+      ),
+    );
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(varick.name));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abrir el correo'));
+    await tester.pumpAndSettle();
+    final mail = phone.mail.written.single;
+    expect(mail.subject, contains('PC:1234567:123456'));
+    expect(mail.body, contains('1. All good'));
+    expect(mail.body, isNot(contains('Bien')));
+  });
 }

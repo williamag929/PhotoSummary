@@ -103,6 +103,20 @@ class S {
   String get whoCalled => _('Quién llamó', 'Who called');
   String get call => _('Llamada', 'Call');
 
+  // English report
+  String get reportInEnglish => _('Reporte en inglés', 'Report in English');
+  String get checkEnglish => _('Revisa el inglés', 'Check the English');
+  String get translating => _('Traduciendo', 'Translating');
+  String get notTranslated => _(
+    'No se pudo traducir. La primera vez hace falta internet para bajar el idioma. '
+        'También puedes volver y apagar "Reporte en inglés".',
+    'It could not be translated. The first time needs internet to download the language. '
+        'You can also go back and turn off "Report in English".',
+  );
+  String get tryAgain => _('Intentar otra vez', 'Try again');
+  String get checkFigures => _('Revisa las cifras: no coinciden.', 'Check the figures: they do not match.');
+  String get englishMissing => _('Falta un texto en inglés.', 'An English text is missing.');
+
   // Send
   String get reportReady => _('Tu reporte está listo', 'Your report is ready');
   String get openMail => _('Abrir el correo', 'Open the email');
@@ -126,6 +140,7 @@ class S {
   String get yourName => _('Tu nombre, como sale en el reporte', 'Your name, as the report shows it');
   String get reportEmail => _('A qué correo van los reportes', 'Which email gets the reports');
   String get spokenLanguage => _('En qué idioma hablas', 'Which language you speak');
+  String get language => _('Idioma', 'Language');
   String get spanish => _('Español', 'Spanish');
   String get english => _('Inglés', 'English');
   String get projects => _('Proyectos', 'Projects');

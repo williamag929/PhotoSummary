@@ -13,6 +13,7 @@ import '../../app/strings.dart';
 import '../../app/theme.dart';
 import '../../domain/approval.dart';
 import '../../domain/capture.dart';
+import '../../domain/english.dart';
 import '../../domain/naming.dart';
 import '../../domain/visit.dart';
 import '../../report/report_maker.dart';
@@ -20,6 +21,7 @@ import '../../services/services.dart';
 import '../capture/visit_session.dart';
 import '../send/send_screen.dart';
 import '../start/project_picker.dart';
+import 'english_screen.dart';
 
 class ReviewScreen extends StatefulWidget {
   const ReviewScreen({super.key, required this.session});
@@ -36,11 +38,18 @@ class _ReviewScreenState extends State<ReviewScreen> {
   late final _caller = TextEditingController(text: _session.visit.contactName);
   Project? _project;
   bool _approving = false;
+  bool _canTranslate = false;
+
+  bool get _spokenInEnglish => _services.settings.dictationLanguage == 'en';
+  bool get _translates => _canTranslate && !_spokenInEnglish && _services.settings.reportInEnglish;
 
   @override
   void initState() {
     super.initState();
     unawaited(_readProject());
+    _services.translator.available().then((can) {
+      if (mounted) setState(() => _canTranslate = can);
+    });
   }
 
   @override
@@ -76,12 +85,23 @@ class _ReviewScreenState extends State<ReviewScreen> {
     if (blocks.contains(ApprovalBlock.noProject)) return _pickProject();
     if (blocks.contains(ApprovalBlock.audioNotWritten)) return say(context, s.writeAudioFirst);
     if (blocks.isNotEmpty) return say(context, s.addSomething);
+    final translates = _translates;
+    if (translates && pointsWithWords(_session.visit).isNotEmpty) {
+      final approved = await Navigator.of(context).push<bool>(
+        MaterialPageRoute(builder: (_) => EnglishScreen(session: _session)),
+      );
+      if (approved != true || !mounted) return;
+    }
     setState(() => _approving = true);
     try {
       await _session.change(
         (visit) => visit.copyWith(points: visit.points.where((p) => !p.isEmpty).toList()),
       );
-      final report = await approveVisit(_services, _session.visit);
+      final report = await approveVisit(
+        _services,
+        _session.visit,
+        inEnglish: translates || _spokenInEnglish,
+      );
       if (!mounted) return;
       final visit = _session.visit.copyWith(status: VisitStatus.approved);
       await Navigator.of(context).pushReplacement(
@@ -184,6 +204,14 @@ class _ReviewScreenState extends State<ReviewScreen> {
               textCapitalization: TextCapitalization.words,
               decoration: InputDecoration(labelText: s.whoCalled),
               onChanged: (name) => _session.change((v) => v.copyWith(contactName: name)),
+            ),
+          if (_canTranslate && !_spokenInEnglish)
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(s.reportInEnglish, style: Theme.of(context).textTheme.bodyLarge),
+              value: _services.settings.reportInEnglish,
+              activeTrackColor: AppColors.ink,
+              onChanged: (on) => setState(() => _services.settings.reportInEnglish = on),
             ),
           const SizedBox(height: 12),
           for (final (index, point) in visit.points.indexed)

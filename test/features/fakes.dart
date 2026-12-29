@@ -54,6 +54,7 @@ class FakeVisits implements VisitStore {
       number: r.number,
       fileName: r.fileName,
       approvedAt: r.approvedAt,
+      inEnglish: r.inEnglish,
       emailedAt: at,
     );
   }
@@ -166,6 +167,21 @@ class FakeMail implements MailComposer {
   Future<void> share({required File file, required String subject}) async => shared.add(file);
 }
 
+class FakeTranslator implements Translator {
+  bool works = true;
+  final asked = <List<String>>[];
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<List<String>> toEnglish(List<String> texts) async {
+    asked.add(texts);
+    if (!works) throw Exception('no signal');
+    return [for (final text in texts) 'EN $text'];
+  }
+}
+
 class FakePhone {
   FakePhone._(this.folder, this.settings, this.locator, this.projects)
     : camera = FakeCamera(folder),
@@ -191,6 +207,7 @@ class FakePhone {
   final dictation = FakeDictation();
   final recorder = FakeRecorder();
   final mail = FakeMail();
+  final translator = FakeTranslator();
   DateTime time = start;
   int _ids = 0;
 
@@ -204,6 +221,7 @@ class FakePhone {
     recorder: recorder,
     camera: camera,
     mail: mail,
+    translator: translator,
     newId: () => 'id${_ids++}',
     now: () => time,
     random: Random(1),
