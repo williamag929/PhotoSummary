@@ -1,6 +1,6 @@
+import 'package:flutter_test/flutter_test.dart';
 import 'package:service_visits/domain/english.dart';
 import 'package:service_visits/domain/visit.dart';
-import 'package:test/test.dart';
 
 import 'fixtures.dart';
 
