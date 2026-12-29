@@ -85,7 +85,7 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
     await _try(() async {
       final pointId = _session.openPoint.id;
       await _session.addPhoto(await _services.camera.take(), toPointId: pointId);
-      await HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
     });
     if (mounted) setState(() => _shooting = false);
   }
@@ -93,10 +93,10 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
   Future<void> _talk() => _try(() async {
     if (_session.talking != Talking.no) {
       await _session.stopTalking();
-      await HapticFeedback.mediumImpact();
+      unawaited(HapticFeedback.mediumImpact());
       return;
     }
-    await HapticFeedback.lightImpact();
+    unawaited(HapticFeedback.lightImpact());
     if (!await _session.startTalking() && mounted) say(context, S.of(context).noMicrophone);
   });
 
@@ -157,7 +157,9 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
                     ],
                   ),
                 ),
-                QuietButton(label: s.closeVisit, color: Colors.white, onPressed: _close),
+                Flexible(
+                  child: QuietButton(label: s.closeVisit, color: Colors.white, onPressed: _close),
+                ),
               ],
             ),
           ),
@@ -251,13 +253,18 @@ class _CaptureScreenState extends State<CaptureScreen> with WidgetsBindingObserv
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Row(
               children: [
-                QuietButton(label: s.write, color: Colors.white, onPressed: _write),
-                const Spacer(),
-                QuietButton(
-                  label: s.nextPoint,
-                  icon: Icons.chevron_right,
-                  color: Colors.white,
-                  onPressed: () => _try(_session.goToNextPoint),
+                Expanded(
+                  flex: 2,
+                  child: QuietButton(label: s.write, color: Colors.white, onPressed: _write),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: QuietButton(
+                    label: s.nextPoint,
+                    icon: Icons.chevron_right,
+                    color: Colors.white,
+                    onPressed: () => _try(_session.goToNextPoint),
+                  ),
                 ),
               ],
             ),
