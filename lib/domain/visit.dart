@@ -143,3 +143,26 @@ class Visit {
     points: List.unmodifiable(points ?? this.points),
   );
 }
+
+/// One approved version of a visit. Correcting the visit makes another one; this stays as it was.
+class Report {
+  const Report({
+    required this.id,
+    required this.visitId,
+    required this.revision,
+    required this.number,
+    required this.fileName,
+    required this.approvedAt,
+    this.emailedAt,
+  });
+
+  final String id;
+  final String visitId;
+  final int revision;
+
+  /// "Visit 2" of that project on that day. Set the first time and kept in later versions.
+  final int number;
+  final String fileName;
+  final DateTime approvedAt;
+  final DateTime? emailedAt;
+}
