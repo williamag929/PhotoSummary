@@ -67,10 +67,10 @@ class PhoneDictation implements Dictation {
           _failures = 0;
           _onText?.call(_all);
         },
-        listenFor: const Duration(minutes: 5),
-        pauseFor: const Duration(seconds: 30),
-        localeId: _localeId,
         listenOptions: SpeechListenOptions(
+          listenFor: const Duration(minutes: 5),
+          pauseFor: const Duration(seconds: 30),
+          localeId: _localeId,
           listenMode: ListenMode.dictation,
           partialResults: true,
           autoPunctuation: true,

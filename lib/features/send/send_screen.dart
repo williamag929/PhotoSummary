@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
-import '../../app/app.dart';
 import '../../app/main_button.dart';
 import '../../app/screen.dart';
 import '../../app/strings.dart';
