@@ -77,7 +77,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         SegmentedButton(
           style: SegmentedButton.styleFrom(
             minimumSize: const Size(0, 56),
-            textStyle: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+            textStyle: const TextStyle(fontFamily: 'Barlow', fontSize: 19, fontWeight: FontWeight.w600),
             foregroundColor: AppColors.ink,
             selectedForegroundColor: Colors.white,
             selectedBackgroundColor: AppColors.ink,
