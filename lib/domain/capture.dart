@@ -13,6 +13,10 @@ Visit addNote(Visit visit, String words, DateTime at) {
   );
 }
 
+/// Replaces what a point says, while capturing or in review.
+Visit changePoint(Visit visit, String pointId, Point Function(Point) change) =>
+    visit.copyWith(points: [for (final point in visit.points) point.id == pointId ? change(point) : point]);
+
 Visit nextPoint(Visit visit, String newPointId) {
   _mustBeCapturing(visit);
   if (visit.points.isNotEmpty && visit.points.last.isEmpty) return visit;

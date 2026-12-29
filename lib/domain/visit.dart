@@ -122,6 +122,7 @@ class Visit {
 
   Visit copyWith({
     String? projectId,
+    String? contactName,
     DateTime? endedAt,
     bool? endEstimated,
     VisitStatus? status,
@@ -131,7 +132,7 @@ class Visit {
     code: code,
     projectId: projectId ?? this.projectId,
     kind: kind,
-    contactName: contactName,
+    contactName: contactName ?? this.contactName,
     startedAt: startedAt,
     utcOffsetMinutes: utcOffsetMinutes,
     endedAt: endedAt ?? this.endedAt,
